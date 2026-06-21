@@ -43,7 +43,7 @@ type HomeViewModel = {
   source: "mock" | "supabase";
 };
 
-function formatDate(value?: string) {
+function formatDate(value?: string, timeZone: string = "America/Mexico_City") {
   if (!value) {
     return weddingContent.dateLabel;
   }
@@ -58,6 +58,7 @@ function formatDate(value?: string) {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone,
   }).format(date);
 }
 
@@ -131,6 +132,7 @@ function mapPayloadToViewModel(
 
   const weddingDateIso = payload.event?.wedding_datetime ?? new Date("2027-02-14T16:00:00-06:00").toISOString();
   const status = payload.invitation?.status ?? weddingContent.rsvp.status;
+  const timezone = payload.event?.timezone ?? "America/Mexico_City";
   const locked = status === "expired" || status === "disabled";
 
   const galleryItems =
@@ -144,7 +146,7 @@ function mapPayloadToViewModel(
   return {
     inviteCode,
     inviteLabel: payload.invitation?.visible_name ?? weddingContent.inviteLabel,
-    dateLabel: formatDate(payload.event?.wedding_datetime),
+    dateLabel: formatDate(payload.event?.wedding_datetime, timezone),
     coupleNames,
     welcomeMessage:
       payload.hero?.welcome_message ?? weddingContent.welcomeMessage,
@@ -183,7 +185,7 @@ function mapPayloadToViewModel(
     },
     rsvp: {
       maxGuests: payload.invitation?.max_guests ?? weddingContent.rsvp.maxGuests,
-      deadline: formatDate(payload.event?.rsvp_deadline),
+      deadline: formatDate(payload.event?.rsvp_deadline, timezone),
       status,
       locked,
       guestNames:
